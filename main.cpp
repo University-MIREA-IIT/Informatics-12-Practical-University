@@ -2,11 +2,14 @@
 #include <windows.h>
 #include <iostream>
 #include <cstdlib>
-#include <limits>
 #include <vector>
 #include <ctime>
 
 using namespace std;
+
+void signalHandler(int sig_num) {
+    cout<<endl;
+}
 
 // Функция проверяет, является ли строка английской.
 bool IsEnglishString(const string& str) {
@@ -29,16 +32,18 @@ int GetNumber(int min_n, int max_n) {
         if (cin.fail()) { // Проверка на ошибку ввода.
             cout<<"Ошибка ввода. Пожалуйста, введите целое число: ";
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore(32768, '\n');
+            signal(SIGINT, signalHandler);
         } else if (cin.eof()) {
             // Проверка на комбинацию клавиш для завершения программы.
             cout<<"Введена комбинация клавиш для завершения программы."<<endl;
-            exit(0);
+            cin.clear();
+            cin.ignore(32768, '\n');
         } else if (!(number >= min_n && number <= max_n)) {
             // Проверка, что введенное число находится в заданном диапазоне.
             cout<<"Введено недопустимое число. Пожалуйста, введите число от "<<min_n<<" до "<<max_n<<": ";
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore(32768, '\n');
         } else {
             // Если ввод корректен, возвращаем введенное число.
             return number;
@@ -56,9 +61,10 @@ string GetString(int need_len) {
 
         if (cin.fail()) {
             // Проверка на ошибку ввода.
-            cout<<"Ошибка ввода. Пожалуйста, введите целое число: ";
+            cout<<"Ошибка ввода. Пожалуйста, введите строку: ";
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore(32768, '\n');
+            signal(SIGINT, signalHandler);
         } else if (cin.eof()) {
             // Проверка на комбинацию клавиш для завершения программы.
             cout<<"Введена комбинация клавиш для завершения программы."<<endl;
@@ -67,7 +73,7 @@ string GetString(int need_len) {
             // Проверка, что длина строки соответствует заданной и состоит только из английских букв.
             cout<<"Введено недопустимые символы или длина строки. Пожалуйста, введите строку в символов: ";
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore(32768, '\n');
         } else { // Если ввод корректен, возвращаем введенную строку.
             return line;
         }
@@ -111,10 +117,9 @@ string GenerationRandomWord() {
     return word;
 }
 
-
 int main() {
     SetConsoleOutputCP(CP_UTF8); // Установка кодовой страницы консоли на UTF-8 для корректного вывода.
-
+    signal(SIGINT, signalHandler);
     srand(time(NULL)); // Инициализация генератора случайных чисел на основе времени.
 
     int M, n;
